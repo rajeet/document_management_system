@@ -1,0 +1,236 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { getGenerationHistory, getGenerationHistoryStats } from '../services/api';
+import './GenerationHistory.css';
+
+const GenerationHistory = () => {
+  const [history, setHistory] = useState([]);
+  const [stats, setStats] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [filterType, setFilterType] = useState('');
+  const [filterStatus, setFilterStatus] = useState('');
+  const [filterCustomer, setFilterCustomer] = useState('');
+
+  useEffect(() => {
+    loadData();
+  }, [filterType, filterStatus, filterCustomer]);
+
+  const loadData = async () => {
+    try {
+      setLoading(true);
+      const params = {};
+      if (filterType) params.generation_type = filterType;
+      if (filterStatus) params.status = filterStatus;
+      if (filterCustomer) params.customer_id = filterCustomer;
+      
+      const [historyData, statsData] = await Promise.all([
+        getGenerationHistory(params),
+        getGenerationHistoryStats(),
+      ]);
+      setHistory(historyData.results || historyData);
+      setStats(statsData);
+    } catch (error) {
+      console.error('Error loading generation history:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const filteredHistory = history.filter((item) => {
+    const matchesSearch =
+      !searchTerm ||
+      item.template_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      item.package_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      item.customer_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      item.filename?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      item.zip_filename?.toLowerCase().includes(searchTerm.toLowerCase());
+    return matchesSearch;
+  });
+
+  const formatDate = (dateString) => {
+    if (!dateString) return 'N/A';
+    const date = new Date(dateString);
+    return date.toLocaleString();
+  };
+
+  if (loading) {
+    return <div className="loading">Loading generation history...</div>;
+  }
+
+  return (
+    <div className="generation-history-page">
+      <div className="page-header">
+        <div>
+          <h1>Generation History</h1>
+          <p>Track all document generations without storing files</p>
+        </div>
+      </div>
+
+      {stats && (
+        <div className="history-stats">
+          <div className="stat-card">
+            <div className="stat-value">{stats.total_generations}</div>
+            <div className="stat-label">Total Generations</div>
+          </div>
+          <div className="stat-card">
+            <div className="stat-value">{stats.template_generations}</div>
+            <div className="stat-label">Template Generations</div>
+          </div>
+          <div className="stat-card">
+            <div className="stat-value">{stats.package_generations}</div>
+            <div className="stat-label">Package Generations</div>
+          </div>
+          <div className="stat-card">
+            <div className="stat-value">{stats.successful_generations}</div>
+            <div className="stat-label">Successful</div>
+          </div>
+          <div className="stat-card">
+            <div className="stat-value">{stats.failed_generations}</div>
+            <div className="stat-label">Failed</div>
+          </div>
+        </div>
+      )}
+
+      <div className="history-filters">
+        <div className="search-box">
+          <input
+            type="text"
+            placeholder="Search history..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="search-input"
+          />
+          <span className="search-icon">🔍</span>
+        </div>
+
+        <select
+          value={filterType}
+          onChange={(e) => setFilterType(e.target.value)}
+          className="filter-select"
+        >
+          <option value="">All Types</option>
+          <option value="template">Template</option>
+          <option value="package">Package</option>
+        </select>
+
+        <select
+          value={filterStatus}
+          onChange={(e) => setFilterStatus(e.target.value)}
+          className="filter-select"
+        >
+          <option value="">All Status</option>
+          <option value="success">Success</option>
+          <option value="error">Error</option>
+        </select>
+
+        {(filterType || filterStatus || filterCustomer) && (
+          <button
+            type="button"
+            onClick={() => {
+              setFilterType('');
+              setFilterStatus('');
+              setFilterCustomer('');
+            }}
+            className="clear-filters-btn"
+          >
+            Clear Filters
+          </button>
+        )}
+      </div>
+
+      <div className="history-table-container">
+        <table className="history-table">
+          <thead>
+            <tr>
+              <th>Type</th>
+              <th>Template/Package</th>
+              <th>Customer</th>
+              <th>Generated By</th>
+              <th>Generated At</th>
+              <th>File Info</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {filteredHistory.length === 0 ? (
+              <tr>
+                <td colSpan="7" className="no-data">
+                  No generation history found
+                </td>
+              </tr>
+            ) : (
+              filteredHistory.map((item) => (
+                <tr key={item.id} className="history-row">
+                  <td>
+                    <span className={`type-badge ${item.generation_type}`}>
+                      {item.generation_type === 'package' ? '📦 Package' : '📄 Template'}
+                    </span>
+                  </td>
+                  <td>
+                    <div className="template-package-info">
+                      {item.generation_type === 'package' ? (
+                        <>
+                          <strong>{item.package_name || 'N/A'}</strong>
+                          {item.templates_count > 0 && (
+                            <span className="templates-count-badge">
+                              {item.templates_count} template(s)
+                            </span>
+                          )}
+                        </>
+                      ) : (
+                        <strong>{item.template_name || 'N/A'}</strong>
+                      )}
+                    </div>
+                  </td>
+                  <td>
+                    <div className="customer-info">
+                      <strong>{item.customer_name || 'N/A'}</strong>
+                    </div>
+                  </td>
+                  <td>{item.generated_by_username || 'N/A'}</td>
+                  <td>{formatDate(item.generated_at)}</td>
+                  <td>
+                    <div className="file-info">
+                      {item.generation_type === 'package' ? (
+                        <>
+                          {item.zip_filename && (
+                            <div className="file-name">📦 {item.zip_filename}</div>
+                          )}
+                          {item.zip_size_display && (
+                            <div className="file-size">{item.zip_size_display}</div>
+                          )}
+                        </>
+                      ) : (
+                        <>
+                          {item.filename && (
+                            <div className="file-name">📄 {item.filename}</div>
+                          )}
+                          {item.file_size_display && (
+                            <div className="file-size">{item.file_size_display}</div>
+                          )}
+                        </>
+                      )}
+                    </div>
+                  </td>
+                  <td>
+                    <span className={`status-badge ${item.status}`}>
+                      {item.status === 'success' ? '✓ Success' : '✗ Error'}
+                    </span>
+                    {item.error_message && (
+                      <div className="error-message-tooltip" title={item.error_message}>
+                        ⚠️
+                      </div>
+                    )}
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+};
+
+export default GenerationHistory;
+

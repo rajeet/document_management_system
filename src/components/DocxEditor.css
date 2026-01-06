@@ -1,0 +1,236 @@
+.docx-editor-container {
+  background: white;
+  border-radius: 8px;
+  border: 2px solid #e5e7eb;
+  overflow: hidden;
+}
+
+.editor-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  background: #f9fafb;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.toolbar-info {
+  margin-left: auto;
+  color: #6b7280;
+  font-size: 0.875rem;
+}
+
+.toolbar-btn {
+  padding: 0.5rem 1rem;
+  background: #3b82f6;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.toolbar-btn:hover {
+  background: #2563eb;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(59, 130, 246, 0.3);
+}
+
+.formatting-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  background: #f9fafb;
+  border-bottom: 1px solid #e5e7eb;
+  flex-wrap: wrap;
+}
+
+.toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0 0.5rem;
+  border-right: 1px solid #e5e7eb;
+}
+
+.toolbar-group:last-child {
+  border-right: none;
+}
+
+.toolbar-icon-btn {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border: 1px solid #ccc;
+  background: white;
+  border-radius: 3px;
+  font-size: 14px;
+  padding: 0;
+  transition: all 0.2s;
+}
+
+.toolbar-icon-btn:hover {
+  background-color: #f0f0f0;
+  border-color: #999;
+}
+
+.toolbar-icon-btn:active {
+  background-color: #e0e0e0;
+}
+
+.toolbar-select {
+  padding: 0.25rem 0.5rem;
+  border: 1px solid #ccc;
+  border-radius: 3px;
+  background: white;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.toolbar-select:hover {
+  border-color: #999;
+}
+
+.toolbar-color-input {
+  width: 28px;
+  height: 28px;
+  border: 1px solid #ccc;
+  border-radius: 3px;
+  cursor: pointer;
+  padding: 0;
+}
+
+.docx-editor-content {
+  min-height: 400px;
+  padding: 1.5rem;
+  font-size: 1rem;
+  font-family: inherit;
+  line-height: 1.6;
+  outline: none;
+  overflow-y: auto;
+}
+
+.docx-editor-content:focus {
+  outline: none;
+}
+
+.docx-editor-content:empty::before {
+  content: attr(data-placeholder);
+  color: #9ca3af;
+  pointer-events: none;
+}
+
+/* Placeholder tag styling */
+.docx-editor-content {
+  position: relative;
+}
+
+.docx-editor-content [data-placeholder-tag] {
+  background-color: #fef3c7;
+  padding: 2px 4px;
+  border-radius: 3px;
+  font-family: monospace;
+  font-weight: 600;
+  color: #92400e;
+}
+
+/* Table styling */
+.docx-editor-content table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 10px 0;
+  border: 1px solid #ddd;
+}
+
+.docx-editor-content table th,
+.docx-editor-content table td {
+  border: 1px solid #ddd;
+  padding: 8px;
+  text-align: left;
+  min-width: 100px;
+}
+
+.docx-editor-content table th {
+  background-color: #f2f2f2;
+  font-weight: bold;
+}
+
+.docx-editor-content table tr:hover {
+  background-color: #f9f9f9;
+}
+
+/* Heading styles */
+.docx-editor-content h1 {
+  font-size: 2em;
+  font-weight: bold;
+  margin: 0.67em 0;
+}
+
+.docx-editor-content h2 {
+  font-size: 1.5em;
+  font-weight: bold;
+  margin: 0.75em 0;
+}
+
+.docx-editor-content h3 {
+  font-size: 1.17em;
+  font-weight: bold;
+  margin: 0.83em 0;
+}
+
+.docx-editor-content h4 {
+  font-size: 1em;
+  font-weight: bold;
+  margin: 1em 0;
+}
+
+.docx-editor-content h5 {
+  font-size: 0.83em;
+  font-weight: bold;
+  margin: 1.17em 0;
+}
+
+.docx-editor-content h6 {
+  font-size: 0.67em;
+  font-weight: bold;
+  margin: 1.33em 0;
+}
+
+/* List styles */
+.docx-editor-content ul,
+.docx-editor-content ol {
+  margin: 1em 0;
+  padding-left: 2em;
+}
+
+.docx-editor-content li {
+  margin: 0.5em 0;
+}
+
+@media (max-width: 768px) {
+  .editor-toolbar {
+    flex-direction: column;
+  }
+
+  .toolbar-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .formatting-toolbar {
+    padding: 0.5rem;
+  }
+
+  .toolbar-group {
+    padding: 0 0.25rem;
+  }
+}
